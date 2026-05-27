@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Soundboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --wood-dark: #2a1a10;
+    --wood-mid: #4a2e1c;
+    --wood-light: #6b4226;
+    --wood-highlight: #8b5a36;
+    --plate: #1a1612;
+    --plate-light: #2d251e;
+    --btn-base: #d9d0c2;
+    --btn-base-dark: #a89c89;
+    --text: #f4ede0;
+    --text-dim: #9a8d7a;
+    --led-off: #3a2a20;
+    --led-on: #ff3823;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    overscroll-behavior: none;
+    touch-action: pan-x;
+    font-family: 'Inter', system-ui, sans-serif;
+    color: var(--text);
+    background: #0a0705;
+  }
+
+  .cabinet {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    background:
+      radial-gradient(ellipse at 30% 20%, rgba(139,90,54,0.4) 0%, transparent 50%),
+      radial-gradient(ellipse at 70% 80%, rgba(42,26,16,0.6) 0%, transparent 60%),
+      linear-gradient(135deg, var(--wood-mid) 0%, var(--wood-dark) 50%, var(--wood-mid) 100%);
+    padding: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0) env(safe-area-inset-bottom, 0) env(safe-area-inset-left, 0);
+  }
+
+  .cabinet::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      repeating-linear-gradient(88deg, transparent 0px, transparent 3px, rgba(0,0,0,0.08) 3px, rgba(0,0,0,0.08) 4px, transparent 4px, transparent 9px, rgba(139,90,54,0.06) 9px, rgba(139,90,54,0.06) 11px);
+    pointer-events: none;
+    mix-blend-mode: overlay;
+  }
+
+  .cabinet::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.4 0'/></filter><rect width='200' height='200' filter='url(%23n)'/></svg>");
+    opacity: 0.35;
+    pointer-events: none;
+    mix-blend-mode: overlay;
+  }
+
+  .header {
+    position: relative;
+    z-index: 2;
+    flex-shrink: 0;
+    padding: 12px 20px 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(180deg, rgba(0,0,0,0.3) 0%, transparent 100%);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .led {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, var(--led-on), #8b1a0e 70%, #3a0a05);
+    box-shadow:
+      0 0 8px var(--led-on),
+      0 0 16px rgba(255,56,35,0.4),
+      inset 0 1px 1px rgba(255,255,255,0.4);
+    animation: pulse 2.4s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.6; }
+  }
+
+  .brand-text {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 0.18em;
+    color: var(--text);
+    text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+  }
+
+  .model {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    color: var(--text-dim);
+    padding: 3px 8px;
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 3px;
+    background: rgba(0,0,0,0.3);
+  }
+
+  .deck {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    margin: 0 10px 6px;
+    border-radius: 14px;
+    background: linear-gradient(180deg, var(--plate) 0%, var(--plate-light) 100%);
+    box-shadow:
+      inset 0 2px 4px rgba(0,0,0,0.8),
+      inset 0 -1px 2px rgba(255,255,255,0.04),
+      0 4px 12px rgba(0,0,0,0.5),
+      0 1px 0 rgba(255,255,255,0.08);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .screw {
+    position: absolute;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #b8b0a0, #6b6358 60%, #2a2520);
+    box-shadow:
+      inset 0 1px 1px rgba(255,255,255,0.3),
+      0 1px 2px rgba(0,0,0,0.5);
+    z-index: 3;
+  }
+  .screw::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 70%;
+    height: 1.5px;
+    background: rgba(0,0,0,0.6);
+    transform: translate(-50%, -50%) rotate(45deg);
+    border-radius: 1px;
+  }
+  .screw.tl { top: 7px; left: 7px; }
+  .screw.tr { top: 7px; right: 7px; }
+  .screw.bl { bottom: 7px; left: 7px; }
+  .screw.br { bottom: 7px; right: 7px; }
+
+  .slider {
+    flex: 1;
+    display: flex;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    scroll-behavior: smooth;
+    min-height: 0;
+  }
+  .slider::-webkit-scrollbar { display: none; }
+
+  .page {
+    flex: 0 0 100%;
+    width: 100%;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    display: flex;
+    flex-direction: column;
+    padding: 12px 10px 6px;
+    min-height: 0;
+  }
+
+  .page-label {
+    flex-shrink: 0;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 12px;
+    letter-spacing: 0.25em;
+    color: var(--text-dim);
+    text-align: center;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+
+  /* GRILLE 3×6 (18 boutons) */
+  .grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(6, 1fr);
+    gap: 6px;
+    min-height: 0;
+  }
+
+  .btn {
+    position: relative;
+    border: none;
+    border-radius: 10px;
+    padding: 3px 2px 4px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    overflow: hidden;
+    min-height: 0;
+    background:
+      linear-gradient(180deg, var(--btn-base) 0%, var(--btn-base) 45%, var(--btn-base-dark) 100%);
+    box-shadow:
+      inset 0 2px 1px rgba(255,255,255,0.9),
+      inset 0 3px 6px rgba(255,255,255,0.3),
+      inset 0 -2px 3px rgba(0,0,0,0.25),
+      inset 0 0 0 1px rgba(0,0,0,0.15),
+      0 3px 0 rgba(0,0,0,0.4),
+      0 4px 6px rgba(0,0,0,0.5),
+      0 1px 0 rgba(255,255,255,0.05);
+    transition: transform 0.08s ease, box-shadow 0.08s ease;
+    transform: translateZ(0);
+  }
+
+  .btn::before {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 8%;
+    right: 8%;
+    height: 30%;
+    border-radius: 50% / 100% 100% 0 0;
+    background: linear-gradient(180deg, rgba(255,255,255,0.55), rgba(255,255,255,0));
+    pointer-events: none;
+  }
+
+  .btn:active,
+  .btn.pressed {
+    transform: translateY(2px);
+    box-shadow:
+      inset 0 2px 1px rgba(255,255,255,0.6),
+      inset 0 2px 4px rgba(0,0,0,0.2),
+      inset 0 -1px 2px rgba(0,0,0,0.15),
+      inset 0 0 0 1px rgba(0,0,0,0.2),
+      0 1px 0 rgba(0,0,0,0.4),
+      0 1px 2px rgba(0,0,0,0.4);
+  }
+
+  .btn.playing {
+    animation: glow 0.6s ease;
+  }
+  @keyframes glow {
+    0%, 100% { filter: brightness(1); }
+    50% { filter: brightness(1.15); }
+  }
+
+  /* Couleur par page */
+  .page[data-page="0"] .btn { background: linear-gradient(180deg, #7ac084 0%, #7ac084 45%, #2f7a3b 100%); }
+  .page[data-page="1"] .btn { background: linear-gradient(180deg, #f0a86a 0%, #f0a86a 45%, #b86a2a 100%); }
+  .page[data-page="2"] .btn { background: linear-gradient(180deg, #6b9ed4 0%, #6b9ed4 45%, #2e5a8c 100%); }
+  .page[data-page="3"] .btn { background: linear-gradient(180deg, #e8d56a 0%, #e8d56a 45%, #a8902a 100%); }
+  .page[data-page="4"] .btn { background: linear-gradient(180deg, #c5c5c5 0%, #c5c5c5 45%, #7a7a7a 100%); }
+
+  .btn.empty {
+    background: rgba(0,0,0,0.25) !important;
+    box-shadow:
+      inset 0 2px 4px rgba(0,0,0,0.6),
+      inset 0 -1px 1px rgba(255,255,255,0.05),
+      inset 0 0 0 1px rgba(0,0,0,0.4);
+    cursor: default;
+    pointer-events: none;
+  }
+  .btn.empty::before { display: none; }
+
+  .btn-img {
+    flex: 1;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+    padding: 1px;
+  }
+
+  .btn-img img {
+    max-width: 100px;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    filter: drop-shadow(0 1px 2px rgba(0,0,0,0.3));
+    pointer-events: none;
+  }
+
+  .btn-img:empty::after {
+    content: '';
+    width: 50%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 1.5px dashed rgba(0,0,0,0.18);
+    background: rgba(0,0,0,0.04);
+  }
+
+  .btn-label {
+    flex-shrink: 0;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    color: rgba(255,255,255,0.95);
+    text-transform: uppercase;
+    text-align: center;
+    line-height: 1;
+    padding: 1px 3px;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-shadow: 0 1px 1px rgba(0,0,0,0.4);
+  }
+
+  .page[data-page="3"] .btn-label { color: rgba(0,0,0,0.8); text-shadow: 0 1px 0 rgba(255,255,255,0.4); }
+  .page[data-page="4"] .btn-label { color: rgba(0,0,0,0.8); text-shadow: 0 1px 0 rgba(255,255,255,0.4); }
+
+  .footer {
+    position: relative;
+    z-index: 2;
+    flex-shrink: 0;
+    padding: 8px 20px calc(12px + env(safe-area-inset-bottom, 0));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+  }
+
+  .dots {
+    display: flex;
+    gap: 10px;
+    padding: 8px 14px;
+    background: rgba(0,0,0,0.45);
+    border-radius: 20px;
+    box-shadow:
+      inset 0 1px 2px rgba(0,0,0,0.6),
+      0 1px 0 rgba(255,255,255,0.06);
+  }
+
+  .dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--led-off);
+    box-shadow: inset 0 1px 1px rgba(0,0,0,0.5);
+    transition: all 0.3s ease;
+    cursor: pointer;
+  }
+
+  .dot.active {
+    background: radial-gradient(circle at 35% 35%, var(--led-on), #8b1a0e 70%);
+    box-shadow:
+      0 0 6px var(--led-on),
+      0 0 12px rgba(255,56,35,0.5),
+      inset 0 1px 1px rgba(255,255,255,0.4);
+  }
+
+  @media (max-height: 700px) {
+    .header { padding: 6px 14px 4px; }
+    .brand-text { font-size: 15px; }
+    .page { padding: 8px 8px 4px; }
+    .page-label { margin-bottom: 6px; font-size: 11px; }
+    .grid { gap: 5px; }
+    .btn-label { font-size: 9px; }
+    .footer { padding: 6px 14px calc(8px + env(safe-area-inset-bottom, 0)); }
+  }
+
+  @media (min-width: 600px) {
+    .deck { margin: 0 24px 12px; max-width: 480px; margin-left: auto; margin-right: auto; }
+    .header { max-width: 480px; margin: 0 auto; width: 100%; }
+    .footer { max-width: 480px; margin: 0 auto; width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cabinet">
+
+  <header class="header">
+    <div class="brand">
+      <div class="led"></div>
+      <div class="brand-text">SOUNDBOARD</div>
+    </div>
+    <div class="model">MK-V</div>
+  </header>
+
+  <div class="deck">
+    <div class="screw tl"></div>
+    <div class="screw tr"></div>
+    <div class="screw bl"></div>
+    <div class="screw br"></div>
+    <div class="slider" id="slider"></div>
+  </div>
+
+  <footer class="footer">
+    <div class="dots" id="dots"></div>
+  </footer>
+
+</div>
+
+<script>
+  // ============================================================
+  //  DONNÉES — 5 pages × 18 boutons
+  //  Chaque entrée : { label, img, sound }
+  //  label = texte affiché ; img = fichier dans /images/ ; sound = fichier dans /sounds/
+  //  null = case vide
+  // ============================================================
+  const PAGES = [
+    {
+      title: "Bank A · Foot",
+      buttons: [
+        { label: "Reste",     img: "renard.png", sound: "renard.mp3" },
+        { label: "Ange",      img: "ange.png",   sound: "ange.mp3" },
+        { label: "Apapi",     img: "mou.png",    sound: "apapya.mp3" },
+        { label: "Attaquant", img: "aime.png",   sound: "attaquant.mp3" },
+        { label: "Coréen",    img: "rol.png",    sound: "coreen.mp3" },
+        { label: "Action",    img: "action.png", sound: "Action pas but.mp3" },
+        { label: "Crucifié",  img: "ange.png",   sound: "crucifie.mp3" },
+        { label: "Gijon",     img: "guy.png",    sound: "pas-gijon.mp3" },
+        { label: "C Pa Possib", img: "guy.png",  sound: "pas-possib.mp3" },
+        { label: "Muscle",    img: "aime.png",   sound: "muscle.mp3" },
+        { label: "Pep",       img: "rib.png",    sound: "pep.mp3" },
+        { label: "Pute",      img: "mar.png",    sound: "pute.mp3" },
+        { label: "Poteau",    img: "marg.png",   sound: "poiteau.mp3" },
+        { label: "Retour",    img: "ange.png",   sound: "retour.mp3" },
+        { label: "Mekekife",  img: "daf.png",    sound: "mekikifepique.mp3" },
+        { label: "Ouuuuh",    img: "gila.png",   sound: "Ouuuuh.mp3" },
+        { label: "Consigne",  img: "rol.png",    sound: "chie.mp3" },
+        { label: "Fiotte",    img: "auri.png",   sound: "fiotte.mp3" }
+      ]
+    },
+    {
+      title: "Bank B · Personnalités",
+      buttons: [
+        { label: "Ortolan",   img: "mai.png",    sound: "ortolan.mp3" },
+        { label: "Boby",      img: "bob.png",    sound: "boby.mp3" },
+        { label: "Libre",     img: "ben.png",    sound: "liberez.mp3" },
+        { label: "Joe",       img: "jon.png",    sound: "joe.mp3" },
+        { label: "La Chatte", img: "ben.png",    sound: "chatte.mp3" },
+        { label: "Showbiz",   img: "show.png",   sound: "showbiz.mp3" },
+        { label: "Eau",       img: "van.png",    sound: "eau.mp3" },
+        { label: "Olala",     img: "bob.png",    sound: "enchainement.mp3" },
+        { label: "Tarlouze",  img: "loulou.png", sound: "tarlouze.mp3" },
+        { label: "Christ",    img: "fran.png",   sound: "christ.mp3" },
+        { label: "Wakapou",   img: "snoop.png",  sound: "wakapou.mp3" },
+        { label: "Camera",    img: "lala.png",   sound: "camera.mp3" },
+        { label: "Clodo",     img: "big.png",    sound: "bigflo1.mp3" },
+        { label: "Vous",      img: "lala.png",   sound: "cuir.mp3" },
+        { label: "Cul",       img: "big.png",    sound: "bigflo2.mp3" },
+        { label: "Internet",  img: "int.png",    sound: "internet.mp3" },
+        { label: "Titi",      img: "big.png",    sound: "bigflo3.mp3" },
+        null
+      ]
+    },
+    {
+      title: "Bank C · Boissons & Punchlines",
+      buttons: [
+        { label: "Tequila",   img: "tequila.jpg", sound: "tequila.mp3" },
+        { label: "Heineken",  img: "tequila.jpg", sound: "heineken.mp3" },
+        { label: "Niaiser",   img: "tequila.jpg", sound: "niaiser.mp3" },
+        { label: "Fan",       img: "kemar.png",   sound: "Benoit.mp3" },
+        { label: "18/20",     img: "kemar.png",   sound: "beaudelaire.mp3" },
+        { label: "Pain",      img: "kemar.png",   sound: "pain.mp3" },
+        { label: "GO",        img: "go.png",      sound: "go.mp3" },
+        { label: "Sang",      img: "kaar.png",    sound: "Kaaris.mp3" },
+        { label: "CTSUR",     img: "sard.png",    sound: "sur.mp3" },
+        { label: "Octogone",  img: "kemar.png",   sound: "octogone.mp3" },
+        { label: "Toise",     img: "kemar.png",   sound: "toise.mp3" },
+        { label: "Blatte",    img: "kemar.png",   sound: "blatte.mp3" },
+        { label: "Libanais",  img: "liban.png",   sound: "libanais.mp3" },
+        { label: "Taz",       img: "taz.png",     sound: "taz.mp3" },
+        { label: "Homme",     img: "liban.png",   sound: "homme.mp3" },
+        { label: "Bravo",     img: "nils.png",    sound: "nils.mp3" },
+        { label: "Baptiste",  img: "bat-1.png",   sound: "baptiste.mp3" },
+        { label: "Chalet",    img: "chal.png",    sound: "chalet.mp3" }
+      ]
+    },
+    {
+      title: "Bank D · Politique",
+      buttons: [
+        { label: "Jeanne",    img: "pen.png",     sound: "jeanne.mp3" },
+        { label: "Voyons",    img: "z.png",       sound: "voyons.mp3" },
+        { label: "Rouquin",   img: "pen.png",     sound: "rouquin.mp3" },
+        { label: "Méluch",    img: "melu.png",    sound: "republique.mp3" },
+        { label: "Décideurs", img: "big.png",     sound: "decideurs.mp3" },
+        { label: "Controle",  img: "zid.png",     sound: "controle.mp3" },
+        { label: "Calme",     img: "darm.png",    sound: "calme.mp3" },
+        { label: "Champagne", img: "rugy.png",    sound: "champagne.mp3" },
+        { label: "Homard",    img: "rugy.png",    sound: "homard.mp3" },
+        { label: "Pharisien", img: "phari.png",   sound: "pharisien.mp3" },
+        { label: "Procureur", img: "dsk.png",     sound: "dsk.mp3" },
+        null, null, null, null, null, null, null
+      ]
+    },
+    {
+      title: "Bank E · Divers",
+      buttons: [
+        { label: "Aie",       img: "albert.png",  sound: "aieaieaie.mp3" },
+        { label: "Parti",     img: "albert.png",  sound: "parti.mp3" },
+        { label: "Fatigué",   img: "albert.png",  sound: "fatigues.mp3" },
+        { label: "Batman",    img: "bat.png",     sound: "batman.mp3" },
+        { label: "Jensairien", img: "jens.png",   sound: "rien.mp3" },
+        { label: "Shakira",   img: "daf.png",     sound: "shakira.mp3" },
+        { label: "Grosse",    img: "mel.png",     sound: "melissandre.mp3" },
+        { label: "Soufflage", img: "daf.png",     sound: "soufflage.mp3" },
+        { label: "Sac",       img: "sac.png",     sound: "sac.mp3" },
+        { label: "Amour",     img: "amour.png",   sound: "amour.mp3" },
+        { label: "24h",       img: "sac.png",     sound: "24.mp3" },
+        { label: "Defonce",   img: "ren.png",     sound: "defonce.mp3" },
+        { label: "Magie",     img: "magie.png",   sound: "magie.mp3" },
+        { label: "Honteux",   img: "ren.png",     sound: "honte.mp3" },
+        { label: "Innocent",  img: "bol.png",     sound: "bernard.mp3" },
+        { label: "Corrompu",  img: "moun.png",    sound: "moundir.mp3" },
+        { label: "Sioniste",  img: "moun.png",    sound: "sioniste.mp3" },
+        null
+      ]
+    }
+  ];
+
+  // ============================================================
+  //  RENDU
+  // ============================================================
+  const slider = document.getElementById('slider');
+  const dotsContainer = document.getElementById('dots');
+
+  // Pool d'objets Audio réutilisables par sound file
+  const audioCache = {};
+  function playSound(file) {
+    if (!audioCache[file]) {
+      audioCache[file] = new Audio(`sounds/${file}`);
+    }
+    const audio = audioCache[file];
+    audio.pause();
+    audio.currentTime = 0;
+    audio.play().catch(err => console.warn('Audio error:', err));
+  }
+
+  PAGES.forEach((page, p) => {
+    const pageEl = document.createElement('section');
+    pageEl.className = 'page';
+    pageEl.dataset.page = p;
+
+    const label = document.createElement('div');
+    label.className = 'page-label';
+    label.textContent = `${page.title} · ${String(p+1).padStart(2,'0')} / 0${PAGES.length}`;
+    pageEl.appendChild(label);
+
+    const grid = document.createElement('div');
+    grid.className = 'grid';
+
+    page.buttons.forEach((data) => {
+      const btn = document.createElement('button');
+      btn.className = 'btn';
+
+      if (!data) {
+        btn.classList.add('empty');
+        btn.setAttribute('aria-hidden', 'true');
+        btn.tabIndex = -1;
+      } else {
+        btn.setAttribute('aria-label', data.label);
+
+        const imgSlot = document.createElement('div');
+        imgSlot.className = 'btn-img';
+        if (data.img) {
+          const img = document.createElement('img');
+          img.src = `images/${data.img}`;
+          img.alt = '';
+          img.loading = 'lazy';
+          imgSlot.appendChild(img);
+        }
+        btn.appendChild(imgSlot);
+
+        const lbl = document.createElement('div');
+        lbl.className = 'btn-label';
+        lbl.textContent = data.label;
+        btn.appendChild(lbl);
+
+        btn.addEventListener('click', () => {
+          playSound(data.sound);
+          btn.classList.remove('playing');
+          void btn.offsetWidth; // force reflow
+          btn.classList.add('playing');
+        });
+      }
+
+      grid.appendChild(btn);
+    });
+
+    pageEl.appendChild(grid);
+    slider.appendChild(pageEl);
+
+    const dot = document.createElement('div');
+    dot.className = 'dot' + (p === 0 ? ' active' : '');
+    dot.dataset.page = p;
+    dot.addEventListener('click', () => goToPage(p));
+    dotsContainer.appendChild(dot);
+  });
+
+  function goToPage(index) {
+    slider.scrollTo({ left: slider.clientWidth * index, behavior: 'smooth' });
+  }
+
+  let scrollTimeout;
+  slider.addEventListener('scroll', () => {
+    clearTimeout(scrollTimeout);
+    scrollTimeout = setTimeout(() => {
+      const current = Math.round(slider.scrollLeft / slider.clientWidth);
+      document.querySelectorAll('.dot').forEach((d, i) => {
+        d.classList.toggle('active', i === current);
+      });
+    }, 50);
+  });
+
+  document.addEventListener('pointerdown', (e) => {
+    const btn = e.target.closest('.btn:not(.empty)');
+    if (!btn) return;
+    btn.classList.add('pressed');
+    if (navigator.vibrate) navigator.vibrate(8);
+  });
+  document.addEventListener('pointerup', () => {
+    document.querySelectorAll('.btn.pressed').forEach(b => b.classList.remove('pressed'));
+  });
+  document.addEventListener('pointercancel', () => {
+    document.querySelectorAll('.btn.pressed').forEach(b => b.classList.remove('pressed'));
+  });
+
+  document.body.addEventListener('touchmove', (e) => {
+    if (e.target.closest('.slider')) return;
+    e.preventDefault();
+  }, { passive: false });
+
+  let currentPage = 0;
+  window.addEventListener('resize', () => {
+    slider.scrollTo({ left: slider.clientWidth * currentPage, behavior: 'instant' });
+  });
+  slider.addEventListener('scrollend', () => {
+    currentPage = Math.round(slider.scrollLeft / slider.clientWidth);
+  });
+</script>
+
+</body>
+</html>
